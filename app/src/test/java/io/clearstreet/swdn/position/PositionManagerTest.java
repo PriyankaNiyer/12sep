@@ -9,8 +9,12 @@ import io.clearstreet.swdn.model.Trade;
 import io.clearstreet.swdn.model.TradeSide;
 import io.clearstreet.swdn.model.TradeType;
 import io.clearstreet.swdn.refdata.ReferenceDataRepository;
+
+import java.lang.reflect.Field;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -24,6 +28,13 @@ class PositionManagerTest {
   public static final double DELTA = 0.001;
   @Mock(strictness = Strictness.LENIENT)
   private ReferenceDataRepository referenceDataRepository;
+
+  @BeforeEach
+  void setUp() throws IllegalAccessException, NoSuchFieldException {
+      Field tradesField = PositionManager.class.getDeclaredField("trades");
+      tradesField.setAccessible(true);
+      ((List<?>) tradesField.get(null)).clear();
+  }
 
   @Test
   void enterSingleBuyTrade() {
