@@ -4,15 +4,15 @@ import io.clearstreet.swdn.api.ReferenceDataApi;
 import io.clearstreet.swdn.model.Account;
 import io.clearstreet.swdn.model.Instrument;
 import io.clearstreet.swdn.model.Member;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+
+import java.util.*;
 
 public class ReferenceDataRepository implements ReferenceDataApi {
 
-  private final Map<String, Member> members = new HashMap<>();
-  private final Map<String, Account> accounts = new HashMap<>();
-  private final Map<String, Instrument> instruments = new HashMap<>();
+  private static final Map<String, Member> members = new HashMap<>();
+  private static final Map<String, Account> accounts = new HashMap<>();
+  private static final Map<String, Instrument> instruments = new HashMap<>();
+  private static final Map<String, List<String>> memberAccounts = new HashMap<>();
 
   @Override
   public boolean enterInstrument(Instrument instrument) {
@@ -22,8 +22,15 @@ public class ReferenceDataRepository implements ReferenceDataApi {
 
   @Override
   public boolean enterAccount(Account account) {
-    accounts.put(account.accountName(), account);
-    return true;
+      if (!memberAccounts.containsKey(account.memberName())) {
+          List<String> accounts = new ArrayList<>();
+          accounts.add(account.accountName());
+          memberAccounts.put(account.memberName(), accounts);
+      } else {
+          memberAccounts.get(account.memberName()).add(account.accountName());
+      }
+      accounts.put(account.accountName(), account);
+      return true;
   }
 
   @Override
@@ -42,5 +49,9 @@ public class ReferenceDataRepository implements ReferenceDataApi {
 
   public Optional<Member> getMember(String memberName) {
     return Optional.ofNullable(members.get(memberName));
+  }
+
+  public List<String> getMemberAccounts(String memberName) {
+     return memberAccounts.get(memberName);
   }
 }

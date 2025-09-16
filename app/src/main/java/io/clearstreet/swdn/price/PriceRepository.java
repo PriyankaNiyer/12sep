@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public class PriceRepository implements PriceApi {
 
-  Map<String, Price> prices = new HashMap<>();
+  private static final Map<String, Price> prices = new HashMap<>();
 
   @Override
   public boolean enterPrice(Price price) {
